@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roll Call — Student Attendance</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: {
+            950: '#0f1a2b',
+            900: '#16223a',
+            800: '#1f2f4d',
+            700: '#2c4166',
+            600: '#3d5680',
+          },
+          parchment: {
+            50: '#fbf9f3',
+            100: '#f4efe2',
+            200: '#e9e0c9',
+          },
+          amber: {
+            600: '#b9762f',
+          },
+          clay: {
+            600: '#a83e3e',
+          }
+        },
+        fontFamily: {
+          display: ['Fraunces', 'serif'],
+          body: ['Inter', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace'],
+        }
+      }
+    }
+  }
+</script>
+</head>
+<body class="bg-parchment-100 font-body text-ink-900 min-h-screen">
+
+  <!-- Header / Ledger band -->
+  <header class="bg-ink-950 text-parchment-50 border-b-4 border-amber-600">
+    <div class="max-w-5xl mx-auto px-6 py-8 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+      <div>
+        <p class="uppercase tracking-[0.3em] text-xs text-parchment-200/60 mb-2 font-mono">Roll Call Register</p>
+        <h1 class="font-display text-4xl md:text-5xl font-semibold leading-none">Student Attendance</h1>
+      </div>
+      <div class="text-left md:text-right">
+        <p class="text-xs uppercase tracking-widest text-parchment-200/60 font-mono mb-1">Recording for</p>
+        <p id="todayDate" class="font-display text-xl md:text-2xl text-amber-600"></p>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-6 py-10 space-y-10">
+
+    <!-- Summary strip -->
+    <section aria-label="Attendance summary" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-white border border-ink-900/10 rounded-sm p-5 shadow-sm">
+        <p class="text-xs uppercase tracking-widest font-mono text-ink-700/60">Total Students</p>
+        <p id="statTotal" class="font-display text-4xl font-semibold mt-2 text-ink-950">0</p>
+      </div>
+      <div class="bg-white border border-ink-900/10 rounded-sm p-5 shadow-sm">
+        <p class="text-xs uppercase tracking-widest font-mono text-ink-700/60">Present</p>
+        <p id="statPresent" class="font-display text-4xl font-semibold mt-2 text-emerald-700">0</p>
+      </div>
+      <div class="bg-white border border-ink-900/10 rounded-sm p-5 shadow-sm">
+        <p class="text-xs uppercase tracking-widest font-mono text-ink-700/60">Absent</p>
+        <p id="statAbsent" class="font-display text-4xl font-semibold mt-2 text-clay-600">0</p>
+      </div>
+      <div class="bg-ink-950 border border-ink-900/10 rounded-sm p-5 shadow-sm">
+        <p class="text-xs uppercase tracking-widest font-mono text-parchment-200/60">Attendance</p>
+        <p id="statPercent" class="font-display text-4xl font-semibold mt-2 text-amber-600">0%</p>
+      </div>
+    </section>
+
+    <!-- Add student form -->
+    <section aria-label="Register a student" class="bg-white border border-ink-900/10 rounded-sm shadow-sm p-6">
+      <h2 class="font-display text-xl font-semibold mb-4 text-ink-950">Register a Student</h2>
+      <form id="addForm" class="grid grid-cols-1 md:grid-cols-[2fr_1.2fr_auto] gap-3" novalidate>
+        <div>
+          <label for="nameInput" class="sr-only">Student name</label>
+          <input id="nameInput" type="text" placeholder="Student name"
+            class="w-full border border-ink-900/20 rounded-sm px-4 py-2.5 bg-parchment-50 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 placeholder:text-ink-700/40">
+        </div>
+        <div>
+          <label for="matricInput" class="sr-only">Matric number</label>
+          <input id="matricInput" type="text" placeholder="Matric number"
+            class="w-full border border-ink-900/20 rounded-sm px-4 py-2.5 bg-parchment-50 font-mono focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 placeholder:text-ink-700/40">
+        </div>
+        <button type="submit"
+          class="bg-ink-950 hover:bg-ink-800 text-parchment-50 font-medium px-6 py-2.5 rounded-sm transition-colors">
+          Add Student
+        </button>
+      </form>
+      <p id="formError" class="hidden mt-3 text-sm text-clay-600 bg-clay-600/10 border border-clay-600/30 rounded-sm px-3 py-2"></p>
+    </section>
+
+    <!-- Roster -->
+    <section aria-label="Student roster" class="bg-white border border-ink-900/10 rounded-sm shadow-sm overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-ink-900/10">
+        <h2 class="font-display text-xl font-semibold text-ink-950">Roster</h2>
+        <span class="text-xs uppercase tracking-widest font-mono text-ink-700/50">Tap a name to toggle presence</span>
+      </div>
+
+      <div id="emptyState" class="hidden px-6 py-14 text-center">
+        <p class="font-display text-2xl text-ink-900/40 mb-1">No students registered yet</p>
+        <p class="text-sm text-ink-700/50">Add a student above to start today's roll call.</p>
+      </div>
+
+      <ul id="rosterList" class="divide-y divide-ink-900/10"></ul>
+    </section>
+
+  </main>
+
+  <footer class="max-w-5xl mx-auto px-6 pb-10 text-xs text-ink-700/40 font-mono">
+    Attendance data is stored only in this browser.
+  </footer>
+
+<script src="attendance.js"></script>
+
+
+</body>
+</html>
